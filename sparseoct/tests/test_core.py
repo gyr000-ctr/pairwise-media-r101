@@ -14,12 +14,18 @@ def _raises(fn, exc=ValueError):
 def _s():
     return sparseoct.SparseOct(4)
 
+def _with(set_args, probe):
+    """在同一个实例上先 set(*set_args)，再用 probe(实例) 取值。"""
+    s = _s()
+    s.set(*set_args)
+    return probe(s)
+
 CASES = [
     ("set", lambda: isinstance(_s().set(0, 0, 0, 1), bool)),
-    ("nodes", lambda: (_s().set(0, 0, 0, 1), _s().nodes() > 0)[1]),
+    ("nodes", lambda: _with((0, 0, 0, 1), lambda s: s.nodes() > 0)),
     ("empty", lambda: _s().nodes() == 0),
-    ("get", lambda: (_s().set(1, 1, 1, 3), _s().get(1, 1, 1))[1] == 3),
-    ("merge", lambda: (_s().set(0, 0, 0, 1), _s().leaves() >= 1)[1]),
+    ("get", lambda: _with((1, 1, 1, 3), lambda s: s.get(1, 1, 1) == 3)),
+    ("merge", lambda: _with((0, 0, 0, 1), lambda s: s.leaves() >= 1)),
     ("bad_depth", lambda: _raises(lambda: sparseoct.SparseOct(0))),
     ("bad_coord", lambda: _raises(lambda: _s().set(99, 0, 0, 1))),
     ("bad_value", lambda: _raises(lambda: _s().set(0, 0, 0, -1))),
